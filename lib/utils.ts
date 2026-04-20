@@ -22,7 +22,6 @@ export const formatDate = (dateString: string) => {
   });
 };
 
-// Add numberToWords implementation here or use a library
 export const numberToWords = (num: number): string => {
   const toWords = new ToWords({
     localeCode: "en-IN",
@@ -33,17 +32,15 @@ export const numberToWords = (num: number): string => {
       currencyOptions: {
         name: "Rupee",
         plural: "Rupees",
-        symbol: "₹",
+        symbol: "Rs.",
         fractionalUnit: { name: "Paisa", plural: "Paise", symbol: "" },
       },
     },
   });
 
-  // Implementation would go here
   return toWords.convert(num);
 };
 
-// Memoized currency formatter
 const memoizedFormatter = () => {
   const cache = new Map<number, string>();
 

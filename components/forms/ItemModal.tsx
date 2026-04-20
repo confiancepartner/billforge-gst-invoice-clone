@@ -1,6 +1,8 @@
 "use client";
-import React, { useState, useEffect } from "react";
+
+import React, { useEffect, useState } from "react";
 import useInvoiceStore, { LineItem } from "@/lib/store";
+import { formatCurrency } from "@/lib/utils";
 
 interface ItemModalProps {
   isOpen: boolean;
@@ -9,7 +11,12 @@ interface ItemModalProps {
   isEdit?: boolean;
 }
 
-export default function ItemModal({ isOpen, onClose, item, isEdit = false }: ItemModalProps) {
+export default function ItemModal({
+  isOpen,
+  onClose,
+  item,
+  isEdit = false,
+}: ItemModalProps) {
   const addItemWithData = useInvoiceStore((state) => state.addItemWithData);
   const updateItem = useInvoiceStore((state) => state.updateItem);
   const sameGst = useInvoiceStore((state) => state.sameGst);
@@ -44,14 +51,14 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
         gst: sameGst ? globalGst : 18,
       });
     }
-  }, [isEdit, item, isOpen, sameGst, globalGst]);
+  }, [globalGst, isEdit, isOpen, item, sameGst]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+
     const amount = formData.quantity * formData.rate;
     const gstToUse = sameGst ? globalGst : formData.gst;
-    
+
     if (isEdit && item) {
       updateItem(item.id, {
         ...formData,
@@ -59,31 +66,29 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
         amount,
       });
     } else {
-      // For new items, use addItemWithData function
-      const newItem = {
+      addItemWithData({
         ...formData,
         gst: gstToUse,
         amount,
-      };
-      addItemWithData(newItem);
+      });
     }
-    
+
     onClose();
   };
 
   const handleInputChange = (field: string, value: string | number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-        <div className="flex justify-between items-center mb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6">
+        <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
             {isEdit ? "Edit Item" : "Add New Item"}
           </h3>
@@ -105,7 +110,9 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
               id="description"
               className="form-input"
               value={formData.description}
-              onChange={(e) => handleInputChange("description", e.target.value)}
+              onChange={(event) =>
+                handleInputChange("description", event.target.value)
+              }
               placeholder="e.g., PVC PIPE"
               required
             />
@@ -120,7 +127,9 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
               id="hsnSac"
               className="form-input"
               value={formData.hsnSac}
-              onChange={(e) => handleInputChange("hsnSac", e.target.value)}
+              onChange={(event) =>
+                handleInputChange("hsnSac", event.target.value)
+              }
               placeholder="e.g., 3917"
             />
           </div>
@@ -135,7 +144,9 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
                 id="quantity"
                 className="form-input"
                 value={formData.quantity}
-                onChange={(e) => handleInputChange("quantity", Number(e.target.value))}
+                onChange={(event) =>
+                  handleInputChange("quantity", Number(event.target.value))
+                }
                 min="0.01"
                 step="0.01"
                 required
@@ -150,7 +161,7 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
                 id="per"
                 className="form-input"
                 value={formData.per}
-                onChange={(e) => handleInputChange("per", e.target.value)}
+                onChange={(event) => handleInputChange("per", event.target.value)}
               >
                 <option value="NOS">NOS</option>
                 <option value="KG">KG</option>
@@ -167,14 +178,16 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="form-label" htmlFor="rate">
-                Rate (₹) *
+                Rate *
               </label>
               <input
                 type="number"
                 id="rate"
                 className="form-input"
                 value={formData.rate}
-                onChange={(e) => handleInputChange("rate", Number(e.target.value))}
+                onChange={(event) =>
+                  handleInputChange("rate", Number(event.target.value))
+                }
                 min="0"
                 step="0.01"
                 placeholder="0.00"
@@ -198,7 +211,9 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
                   id="gst"
                   className="form-input"
                   value={formData.gst}
-                  onChange={(e) => handleInputChange("gst", Number(e.target.value))}
+                  onChange={(event) =>
+                    handleInputChange("gst", Number(event.target.value))
+                  }
                 >
                   <option value={0}>0%</option>
                   <option value={5}>5%</option>
@@ -210,14 +225,11 @@ export default function ItemModal({ isOpen, onClose, item, isEdit = false }: Ite
             </div>
           </div>
 
-          <div className="bg-gray-50 p-3 rounded-md">
+          <div className="rounded-md bg-gray-50 p-3">
             <div className="flex justify-between text-sm">
               <span>Amount:</span>
               <span className="font-medium">
-                ₹{(formData.quantity * formData.rate).toLocaleString('en-IN', { 
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2 
-                })}
+                {formatCurrency(formData.quantity * formData.rate)}
               </span>
             </div>
           </div>

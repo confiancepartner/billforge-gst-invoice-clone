@@ -1,10 +1,10 @@
 "use client";
 
-import useInvoiceStore, { useSafeInvoiceTotals } from "@/lib/store";
-import { InvoiceDoc } from "../Templates/Invoice";
-import { formatDate } from "@/lib/utils";
 import dynamic from "next/dynamic";
 import { Button } from "../../ui/button";
+import useInvoiceStore, { useSafeInvoiceTotals } from "@/lib/store";
+import { formatDate } from "@/lib/utils";
+import { InvoiceDoc } from "../Templates/Invoice";
 
 export default function InvoicePreview() {
   const business = useInvoiceStore((state) => state.business);
@@ -12,7 +12,6 @@ export default function InvoicePreview() {
   const items = useInvoiceStore((state) => state.items);
   const invoiceNumber = useInvoiceStore((state) => state.invoiceNumber);
   const invoiceDate = useInvoiceStore((state) => state.invoiceDate);
-
   const totals = useSafeInvoiceTotals();
 
   const PDFViewer = dynamic(() => import("../../pdf/PDFViewerWrapper"), {
@@ -23,9 +22,12 @@ export default function InvoicePreview() {
     { ssr: false }
   );
 
+  const safeInvoiceNumber = invoiceNumber.trim() || "draft";
+  const safeClientName = client.name.trim().replace(/\s+/g, "-") || "client";
+
   return (
-    <div className="bg-white p-4 rounded-lg shadow-md flex flex-col gap-4">
-      <Button>
+    <div className="flex h-full flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-md">
+      <Button className="w-full sm:w-fit">
         <PDFDownloadLink
           document={
             <InvoiceDoc
@@ -37,15 +39,13 @@ export default function InvoicePreview() {
               totals={totals}
             />
           }
-          fileName={`invoice-${invoiceNumber}-${client.name}.pdf`}
+          fileName={`invoice-${safeInvoiceNumber}-${safeClientName}.pdf`}
         >
-          {({  loading, }) =>
-            loading ? "Loading document..." : "Download now!"
-          }
+          {({ loading }) => (loading ? "Preparing PDF..." : "Download PDF")}
         </PDFDownloadLink>
       </Button>
 
-      <PDFViewer className="w-full h-screen">
+      <PDFViewer className="min-h-[620px] w-full flex-1 rounded-md border border-gray-200">
         <InvoiceDoc
           business={business}
           client={client}

@@ -8,15 +8,17 @@ const inter = Inter({
   display: "swap",
 });
 
-const baseUrl = process.env.VERCEL_URL
-  ? `https://${process.env.VERCEL_URL}`
-  : `http://localhost:${process.env.PORT || 3000}`;
+const baseUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : `http://localhost:${process.env.PORT || 3000}`);
 const imageUrl = `${baseUrl}/thumbnail.png`;
 
 export const metadata: Metadata = {
   title: "BillForge - Smart GST Invoice Generator",
   description:
-    "Generate professional GST invoices with ease. BillForge is your modern SaaS billing solution – compliant, elegant, and efficient.",
+    "Generate professional GST invoices with ease. BillForge is a modern billing tool that is compliant, elegant, and efficient.",
   keywords: [
     "BillForge",
     "GST Invoice Generator",
@@ -58,7 +60,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "BillForge - Smart GST Invoice Generator",
     description:
-      "Create GST-compliant, professional invoices in seconds with BillForge – The modern solution for Indian businesses.",
+      "Create GST-compliant, professional invoices in seconds with BillForge, the modern solution for Indian businesses.",
     images: [imageUrl],
     creator: "@samdanivaibhav_",
   },
@@ -70,14 +72,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
 };
 
-
 export function generateViewport() {
   return {
     themeColor: "#0D0D2D",
     colorScheme: "light",
   };
 }
-
 
 export default function RootLayout({
   children,
@@ -87,11 +87,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/icon?family=Material+Icons"
+          rel="stylesheet"
+        />
       </head>
-      <body className={`${inter.variable} antialiased`}>
-        {children}
-      </body>
+      <body className={`${inter.variable} antialiased`}>{children}</body>
     </html>
   );
 }
