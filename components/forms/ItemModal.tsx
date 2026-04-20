@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import useInvoiceStore, { LineItem } from "@/lib/store";
+import type { LineItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 
 interface ItemModalProps {
@@ -9,6 +9,9 @@ interface ItemModalProps {
   onClose: () => void;
   item?: LineItem | null;
   isEdit?: boolean;
+  sameGst: boolean;
+  globalGst: number;
+  onSave: (item: LineItem) => void;
 }
 
 export default function ItemModal({
@@ -16,77 +19,66 @@ export default function ItemModal({
   onClose,
   item,
   isEdit = false,
+  sameGst,
+  globalGst,
+  onSave,
 }: ItemModalProps) {
-  const addItemWithData = useInvoiceStore((state) => state.addItemWithData);
-  const updateItem = useInvoiceStore((state) => state.updateItem);
-  const sameGst = useInvoiceStore((state) => state.sameGst);
-  const globalGst = useInvoiceStore((state) => state.globalGst);
-
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<LineItem>({
+    id: "",
     description: "",
     hsnSac: "",
     quantity: 1,
     rate: 0,
     per: "NOS",
     gst: 18,
+    amount: 0,
   });
 
   useEffect(() => {
     if (isEdit && item) {
-      setFormData({
-        description: item.description,
-        hsnSac: item.hsnSac,
-        quantity: item.quantity,
-        rate: item.rate,
-        per: item.per,
-        gst: item.gst,
-      });
+      setFormData(item);
     } else {
       setFormData({
+        id: `${Date.now()}`,
         description: "",
         hsnSac: "",
         quantity: 1,
         rate: 0,
         per: "NOS",
         gst: sameGst ? globalGst : 18,
+        amount: 0,
       });
     }
   }, [globalGst, isEdit, isOpen, item, sameGst]);
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-
-    const amount = formData.quantity * formData.rate;
-    const gstToUse = sameGst ? globalGst : formData.gst;
-
-    if (isEdit && item) {
-      updateItem(item.id, {
-        ...formData,
-        gst: gstToUse,
-        amount,
-      });
-    } else {
-      addItemWithData({
-        ...formData,
-        gst: gstToUse,
-        amount,
-      });
-    }
-
-    onClose();
+  const handleInputChange = (field: keyof LineItem, value: string | number) => {
+    setFormData((prev) => {
+      const next = {
+        ...prev,
+        [field]: value,
+      };
+      return {
+        ...next,
+        gst: sameGst ? globalGst : Number(next.gst),
+        amount: Number(next.quantity) * Number(next.rate),
+      };
+    });
   };
 
-  const handleInputChange = (field: string, value: string | number) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    onSave({
+      ...formData,
+      gst: sameGst ? globalGst : formData.gst,
+      amount: Number(formData.quantity) * Number(formData.rate),
+    });
+    onClose();
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold text-gray-900">
@@ -113,7 +105,6 @@ export default function ItemModal({
               onChange={(event) =>
                 handleInputChange("description", event.target.value)
               }
-              placeholder="e.g., PVC PIPE"
               required
             />
           </div>
@@ -130,7 +121,6 @@ export default function ItemModal({
               onChange={(event) =>
                 handleInputChange("hsnSac", event.target.value)
               }
-              placeholder="e.g., 3917"
             />
           </div>
 
@@ -152,7 +142,6 @@ export default function ItemModal({
                 required
               />
             </div>
-
             <div>
               <label className="form-label" htmlFor="per">
                 Unit
@@ -190,11 +179,9 @@ export default function ItemModal({
                 }
                 min="0"
                 step="0.01"
-                placeholder="0.00"
                 required
               />
             </div>
-
             <div>
               <label className="form-label" htmlFor="gst">
                 GST (%)
@@ -228,9 +215,7 @@ export default function ItemModal({
           <div className="rounded-md bg-gray-50 p-3">
             <div className="flex justify-between text-sm">
               <span>Amount:</span>
-              <span className="font-medium">
-                {formatCurrency(formData.quantity * formData.rate)}
-              </span>
+              <span className="font-medium">{formatCurrency(formData.amount)}</span>
             </div>
           </div>
 

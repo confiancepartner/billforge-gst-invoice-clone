@@ -1,67 +1,81 @@
-# BillForge GST Invoice Clone
+# BillForge SaaS GST Billing MVP
 
-BillForge GST Invoice Clone is a Next.js app for creating GST-ready invoices with a live PDF preview, editable line items, and instant download.
+This repository turns the original BillForge invoice UI into a launch-ready SaaS MVP with:
 
-## What is included
+- Next.js frontend
+- Express backend
+- MySQL persistence
+- JWT authentication
+- Multi-company and branch-aware billing
+- Admin and staff roles
+- Super admin client and subscription management
 
-- Business and client information forms
-- Editable invoice line items with GST calculation
-- Live PDF preview in the browser
-- One-click PDF download
-- Responsive layout for desktop and mobile
-- Local persistence with Zustand
+## MVP scope
 
-## Tech stack
+- Invoice module
+- Purchase module
+- Reports module
+- Company admin module
+- Super admin module
+
+The backend intentionally keeps invoice and purchase payloads JSON-backed inside MySQL rows so the product can ship fast without overengineering.
+
+## Stack
 
 - Next.js 15
 - React 19
-- TypeScript
-- Tailwind CSS 4
-- Zustand
-- `@react-pdf/renderer`
+- Node.js + Express
+- MySQL (`mysql2`)
+- JWT + secure HTTP-only cookies
+- Tailwind CSS
 
 ## Local setup
 
+1. Copy `.env.example` to `.env`
+2. Fill in MySQL credentials and `JWT_SECRET`
+3. Install packages
+
 ```bash
 npm install
+```
+
+4. Start development
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-## Production build
+5. Build production assets
 
 ```bash
 npm run build
 npm run start
 ```
 
-## Optional environment variable
+## Seeded demo logins
 
-Set `NEXT_PUBLIC_SITE_URL` in production if you want metadata links and preview images to use your deployed domain.
+The server auto-creates MVP seed data on first boot:
 
-Example:
+- `superadmin@billforge.local` / `Admin@123`
+- `admin@billforge.local` / `Admin@123`
+- `staff@billforge.local` / `Admin@123`
 
-```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.com
-```
+## API and deployment notes
 
-## Deployment
+- The app runs through a single `server.js` entrypoint so it is friendlier for cPanel Node.js deployment.
+- API routes live under `/api/*`.
+- JWT is stored in an HTTP-only cookie named `billforge_token`.
+- Database schema is also available in [database/schema.sql](database/schema.sql).
 
-This project deploys cleanly on Vercel.
+## cPanel deployment flow
 
-1. Import the repository into Vercel.
-2. Keep the default Next.js build settings.
-3. Add `NEXT_PUBLIC_SITE_URL` to match your production domain if needed.
-4. Deploy.
-
-## Notes
-
-- The repo currently keeps sample invoice data in local storage for a quick first-run demo.
-- The app uses `output: "standalone"` in `next.config.ts`, which also makes self-hosting easier.
+1. Create the MySQL database and user in cPanel.
+2. Set environment variables from `.env.example`.
+3. Run `npm install`.
+4. Run `npm run build`.
+5. Configure the Node.js application startup file as `server.js`.
+6. Start the app.
 
 ## Repository
-
-Your separate GitHub repository:
 
 [confiancepartner/billforge-gst-invoice-clone](https://github.com/confiancepartner/billforge-gst-invoice-clone)

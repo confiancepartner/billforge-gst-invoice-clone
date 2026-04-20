@@ -3,7 +3,12 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import { styles } from "./style2";
 import { Table, TD, TH, TR } from "@ag-media/react-pdf-table";
-import { BusinessInfo, ClientInfo, InvoiceTotals, LineItem } from "@/lib/store";
+import type {
+  BusinessInfo,
+  ClientInfo,
+  InvoiceTotals,
+  LineItem,
+} from "@/lib/types";
 import { formatCurrency, numberToWords } from "@/lib/utils";
 
 export const InvoiceDoc = ({
